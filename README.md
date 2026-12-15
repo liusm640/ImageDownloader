@@ -1,0 +1,99 @@
+# 极简图片下载器
+
+在网页上点击图片即可下载原图。下载成功后，成功图标会出现在鼠标点击的位置。
+
+- **触发方式**：鼠标中键点击图片；或按住 `Alt` 再点击鼠标左键。
+- **下载反馈**：下载中、成功、重复、失败四种状态，都在点击位置显示 30px 图标。
+- **内容去重**：按图片字节计算 SHA-256，同一张图片不重复保存。
+- **文件名**：优先使用 `Content-Disposition`、图片 `alt` / `title`、下载属性、URL 文件名；自动清洗 Windows 非法字符。
+- **大图支持**：通过隐藏 offscreen 文档创建临时 Blob URL，避免 data URL 长度限制。
+- **最近记录**：弹窗显示最近下载，只保存在本机。
+- **站点适配**：X / Twitter 图片请求原图；微博图片升级为 large 尺寸。
+- **Manifest V3**：无远程代码，无外部服务，无账号体系。
+
+## 安装
+
+### Chrome 网上应用店
+
+> 发布完成后在此补充商店链接。
+
+### 本地加载（开发）
+
+1. 执行 `npm install`、`npm run build`。
+2. 打开 `chrome://extensions`，开启右上角「开发者模式」。
+3. 点击「加载已解压的扩展程序」，选择本项目的 `dist/` 目录。
+
+## 使用
+
+| 操作 | 结果 |
+| --- | --- |
+| 鼠标中键点击图片 | 下载当前图片 |
+| `Alt` + 鼠标左键点击图片 | 下载当前图片 |
+| 点击工具栏图标 | 查看触发方式与最近下载 |
+| 滚动页面 | 隐藏鼠标处的状态图标 |
+
+下载成功后，鼠标位置会出现绿色对勾；重复图片显示灰色复制图标；失败显示红色叉号。
+
+## 权限说明
+
+| 权限 | 用途 |
+| --- | --- |
+| `downloads` | 创建下载、监听完成状态、查询下载记录以支持去重 |
+| `storage` | 在本地保存最近下载记录和 SHA-256 去重索引 |
+| `offscreen` | 在隐藏文档中创建临时 Blob URL，保存大图时不受 data URL 长度限制 |
+| `<all_urls>` | 在任意网页识别图片点击，并从图片所在站点读取用户点击的图片 |
+
+所有数据都在本机处理。图片直接从来源站点读取后保存到本机，不经过本项目服务器。详见 [隐私政策](PRIVACY.md)。
+
+## 开发
+
+```bash
+npm install
+npm run build        # 构建 dist/
+npm test             # 单元测试
+npm run test:e2e     # 无头 Chrome for Testing 端到端测试
+npm run package      # 生成 release/*.zip
+```
+
+端到端测试需要 Chrome for Testing。默认读取 `.tmp/cft/chrome-win64/chrome.exe`，也可以用 `CHROME_PATH` 指定：
+
+```bash
+CHROME_PATH="C:/path/to/chrome.exe" npm run test:e2e
+```
+
+Chrome 正式版从 137 起不再支持 `--load-extension`，本地扩展自动化测试请使用 Chrome for Testing 或 Chromium。
+
+## 目录结构
+
+```text
+src/
+  shared/       文件名、图片签名、平台 URL、消息协议
+  background/   Service Worker：任务编排、去重、历史记录
+  content/      页面内：图片目标识别、点击处理、鼠标处状态图标
+  offscreen/    隐藏文档：跨域读取图片、计算哈希、创建 Blob URL、触发下载
+  popup/        工具栏弹窗
+tests/          单元测试
+scripts/        构建、打包、E2E、图标生成
+store-assets/   Chrome 网上应用店图标、截图、宣传图
+docs/           架构、商店文案、发布记录
+```
+
+## 设计要点
+
+- **内容脚本不直接下载**：页面脚本只识别图片并发送消息；跨域读取、校验、哈希和下载在后台完成。
+- **下载完成才报成功**：监听 `chrome.downloads.onChanged`，状态变为 `complete` 后才显示成功图标。
+- **下载文件名由下载属性决定**：offscreen 文档创建 `<a download="...">` 触发保存，保留中文和可读文件名。
+- **状态图标不污染页面**：使用 Shadow DOM 和 `popover="manual"`，页面样式无法影响；`pointer-events: none` 不遮挡点击。
+- **图标位置精确**：以点击坐标为圆心，距视口边缘时自动夹紧。
+- **失败可回退**：下载中断、HTTP 错误、非图片响应、超时都有明确状态。
+
+## 已知限制
+
+- 需要图片以 `<img>` 元素呈现；纯 CSS 背景图不会触发下载。
+- 受站点登录态或防盗链保护的图片，下载结果取决于扩展读取图片时站点返回的内容。
+- 图片大小上限 80 MB；超大图片会显示失败图标。
+- 同一张图片在下载记录被清除后会重新下载。
+
+## License
+
+[MIT](LICENSE)
