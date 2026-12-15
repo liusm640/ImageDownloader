@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>极简图片下载器</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <img src="icons/icon32.png" width="30" height="30" alt="">
+      <div>
+        <h1>极简图片下载器</h1>
+        <p class="version">v<span id="version"></span></p>
+      </div>
+    </div>
+    <span class="status-pill">已启用</span>
+  </header>
+
+  <main>
+    <section class="panel" aria-labelledby="usage-title">
+      <h2 id="usage-title">下载图片</h2>
+      <ul class="shortcuts">
+        <li>
+          <span>鼠标中键点击图片</span>
+          <kbd>中键</kbd>
+        </li>
+        <li>
+          <span>按住 Alt 点击图片</span>
+          <span class="keys"><kbd>Alt</kbd><span aria-hidden="true">+</span><kbd>左键</kbd></span>
+        </li>
+      </ul>
+      <p class="hint">下载成功后，图标会出现在点击位置。</p>
+    </section>
+
+    <section class="panel" aria-labelledby="recent-title">
+      <div class="section-head">
+        <h2 id="recent-title">最近下载</h2>
+        <button id="clear" class="text-button" type="button">清除记录</button>
+      </div>
+      <ul id="recent-list" class="recent-list" aria-live="polite"></ul>
+      <p id="empty" class="empty">还没有下载记录</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>图片只保存在本机</span>
+    <a href="https://github.com/liusm640/ImageDownloader" target="_blank" rel="noreferrer">GitHub</a>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
