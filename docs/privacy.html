@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>隐私政策 · 极简图片下载器</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f5f2;
+      --surface: #fffdf9;
+      --fg: #17201b;
+      --muted: #5f6b64;
+      --border: #dde3dc;
+      --accent: #15803d;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141815;
+        --surface: #1b211d;
+        --fg: #edf2ee;
+        --muted: #a7b2ab;
+        --border: #303a33;
+        --accent: #4ade80;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+      line-height: 1.75;
+    }
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 48px 24px 64px;
+    }
+    .back {
+      display: inline-block;
+      margin-bottom: 28px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .back:hover { text-decoration: underline; }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+    }
+    .date {
+      margin: 0 0 28px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    section {
+      margin: 0 0 16px;
+      padding: 22px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      letter-spacing: -0.01em;
+    }
+    p, li { color: var(--muted); font-size: 15px; }
+    p { margin: 0 0 10px; }
+    p:last-child { margin-bottom: 0; }
+    ul { margin: 0; padding-left: 20px; }
+    li { margin: 4px 0; }
+    code {
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: ui-monospace, "Cascadia Mono", monospace;
+      font-size: 13px;
+    }
+    a { color: var(--accent); }
+    footer {
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+    @media (max-width: 640px) {
+      main { padding: 32px 16px 48px; }
+      h1 { font-size: 26px; }
+      section { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="./">← 返回极简图片下载器</a>
+    <h1>隐私政策</h1>
+    <p class="date">生效日期：2026-12-16</p>
+
+    <section>
+      <h2>概述</h2>
+      <p>「极简图片下载器」（以下简称“本扩展”）用于在用户主动点击网页图片时，将该图片保存到用户本机。本扩展只处理用户主动点击的图片，不收集、不出售、不共享任何个人数据。</p>
+    </section>
+
+    <section>
+      <h2>我们处理什么</h2>
+      <ul>
+        <li>读取被点击图片的 URL、页面提供的文件名信息，以及图片所在页面的地址。</li>
+        <li>从图片所在站点读取图片内容，用于校验格式、计算 SHA-256 哈希、去重和保存。</li>
+        <li>在浏览器本地保存最近下载记录（文件名、时间、哈希、下载 ID）和去重索引。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>数据如何使用</h2>
+      <p>图片内容直接保存到用户本机，不发送到本扩展开发者或任何第三方服务器。最近下载记录与去重索引仅保存在浏览器的 <code>chrome.storage.local</code> 中，用于在弹窗中显示最近下载和避免重复保存同一张图片。</p>
+      <p>本扩展不使用分析工具、广告或追踪器，不包含远程代码。</p>
+    </section>
+
+    <section>
+      <h2>数据保留与删除</h2>
+      <p>最近下载记录最多保留 20 条，去重索引最多保留 1000 条，超出后自动淘汰旧记录。用户可以在扩展弹窗中点击「清除记录」删除最近下载记录。卸载扩展会删除扩展在浏览器本地保存的全部数据。</p>
+    </section>
+
+    <section>
+      <h2>权限说明</h2>
+      <ul>
+        <li><code>downloads</code>：创建下载、监听下载完成状态、查询下载记录以实现去重。</li>
+        <li><code>storage</code>：在本地保存最近下载记录和去重索引。</li>
+        <li><code>offscreen</code>：在隐藏文档中创建临时 Blob URL，保存大图时不受 data URL 长度限制。</li>
+        <li><code>&lt;all_urls&gt;</code>：在任意网页识别图片点击，并从图片所在站点读取用户点击的图片。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>第三方服务</h2>
+      <p>本扩展不连接开发者运营的服务器，不集成第三方统计、广告或账号服务。图片请求直接发往图片所在站点，适用该站点自身的隐私政策。</p>
+    </section>
+
+    <section>
+      <h2>联系方式</h2>
+      <p>如有隐私相关问题，请通过 <a href="https://github.com/liusm640/ImageDownloader/issues">GitHub Issues</a> 联系。</p>
+    </section>
+
+    <footer>极简图片下载器 · v4.0.0</footer>
+  </main>
+</body>
+</html>
