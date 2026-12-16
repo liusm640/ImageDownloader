@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "极简图片下载器",
   "short_name": "图片下载器",
-  "version": "4.1.1",
+  "version": "4.2.0",
   "description": "中键或 Alt+左键点击图片下载原图，成功后鼠标处即时反馈。",
   "minimum_chrome_version": "116",
   "homepage_url": "https://github.com/liusm640/ImageDownloader",
