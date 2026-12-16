@@ -187,7 +187,7 @@ function stopEvent(event) {
 function installClickHandlers() {
   document.addEventListener('mousedown', (event) => {
     if (event.button !== 1) return;
-    const img = findImageTarget(event.target);
+    const img = findImageTarget(event.target, { x: event.clientX, y: event.clientY });
     if (!img) return;
     stopEvent(event);
     void handleImageClick(event, img);
@@ -195,17 +195,17 @@ function installClickHandlers() {
 
   document.addEventListener('auxclick', (event) => {
     if (event.button !== 1) return;
-    if (!findImageTarget(event.target)) return;
+    if (!findImageTarget(event.target, { x: event.clientX, y: event.clientY })) return;
     stopEvent(event);
   }, true);
 
   document.addEventListener('click', (event) => {
     if (event.button === 1) {
-      if (findImageTarget(event.target)) stopEvent(event);
+      if (findImageTarget(event.target, { x: event.clientX, y: event.clientY })) stopEvent(event);
       return;
     }
     if (event.button !== 0 || !event.altKey) return;
-    const img = findImageTarget(event.target);
+    const img = findImageTarget(event.target, { x: event.clientX, y: event.clientY });
     if (!img) return;
     stopEvent(event);
     void handleImageClick(event, img);
