@@ -34,6 +34,20 @@ export function processPlatformUrl(rawUrl) {
         return { url: url.toString(), filename: null };
       }
     }
+
+    if (hostname.endsWith('douyinpic.com') || hostname.endsWith('douyinstatic.com')) {
+      const segment = url.pathname.split('/').filter(Boolean).pop() || '';
+      const templated = segment.match(/^(.+?)~tplv-[^/]*?\.([a-z0-9]+)$/i);
+      const plain = segment.match(/^(.+)\.([a-z0-9]+)$/i);
+      const nameMatch = templated || plain;
+      if (nameMatch) {
+        return {
+          url: url.toString(),
+          filename: `${nameMatch[1]}.${nameMatch[2].toLowerCase()}`
+        };
+      }
+      return { url: url.toString(), filename: null };
+    }
   } catch {
     return null;
   }
