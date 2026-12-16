@@ -26,8 +26,8 @@ function fakeRoot(images = [], parentElement = null) {
   };
 }
 
-function setHost(hostname) {
-  globalThis.window = { location: { hostname } };
+function setHost(hostname, viewport = {}) {
+  globalThis.window = { location: { hostname }, ...viewport };
   globalThis.document = { body, documentElement, referrer: '' };
 }
 
@@ -148,4 +148,85 @@ test('Non-Douyin pages do not climb arbitrary ancestors', () => {
   };
 
   assert.equal(findImageTarget(target), null);
+});
+
+function fakeImageAt(x, y, width, height) {
+  return {
+    complete: true,
+    naturalWidth: width,
+    width,
+    height,
+    getBoundingClientRect: () => ({
+      x, y, left: x, top: y, right: x + width, bottom: y + height, width, height
+    })
+  };
+}
+
+test('Douyin: blurred background images are skipped in favour of the main image', () => {
+  setHost('www.douyin.com');
+  const main = fakeImageAt(302, 0, 663, 1178);
+  const blurred = fakeImageAt(-127, -123, 1519, 1471);
+  const parent = fakeRoot([blurred, main]);
+  globalThis.getComputedStyle = (element) => ({
+    display: 'block',
+    visibility: 'visible',
+    opacity: '1',
+    filter: element === blurred ? 'blur(60px)' : 'none'
+  });
+  try {
+    const target = {
+      tagName: 'DIV',
+      classList: { contains: () => false },
+      style: { background: 'transparent' },
+      offsetWidth: 1266,
+      offsetHeight: 1226,
+      closest: () => null,
+      querySelectorAll: () => [],
+      querySelector: () => null,
+      parentElement: parent
+    };
+    assert.equal(findImageTarget(target, { x: 630, y: 600 }), main);
+  } finally {
+    delete globalThis.getComputedStyle;
+  }
+});
+
+test('Douyin: the currently visible slide wins over offscreen slides', () => {
+  setHost('www.douyin.com', { innerWidth: 1266, innerHeight: 1225 });
+  const slide1 = fakeImageAt(302, 0, 663, 1178);
+  const slide2 = fakeImageAt(1568, 0, 663, 1178);
+  const slide3 = fakeImageAt(2834, 0, 663, 1178);
+  const container = fakeRoot([slide1, slide2, slide3]);
+  const target = {
+    tagName: 'DIV',
+    classList: { contains: () => false },
+    style: {},
+    offsetWidth: 1266,
+    offsetHeight: 1225,
+    closest: () => null,
+    querySelectorAll: () => [],
+    querySelector: () => null,
+    parentElement: container
+  };
+  assert.equal(findImageTarget(target, { x: 630, y: 600 }), slide1);
+});
+
+test('Douyin: click coordinates prefer the image under the pointer', () => {
+  setHost('www.douyin.com', { innerWidth: 1266, innerHeight: 1225 });
+  const left = fakeImageAt(0, 0, 600, 600);
+  const right = fakeImageAt(600, 0, 600, 600);
+  const container = fakeRoot([left, right]);
+  const target = {
+    tagName: 'DIV',
+    classList: { contains: () => false },
+    style: {},
+    offsetWidth: 1200,
+    offsetHeight: 600,
+    closest: () => null,
+    querySelectorAll: () => [],
+    querySelector: () => null,
+    parentElement: container
+  };
+  assert.equal(findImageTarget(target, { x: 900, y: 300 }), right);
+  assert.equal(findImageTarget(target, { x: 200, y: 300 }), left);
 });

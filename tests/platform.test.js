@@ -65,3 +65,10 @@ test('resolveImageUrl resolves relative sources and prefers lazy originals over 
   };
   assert.equal(resolveImageUrl(relative, 'https://example.com/page'), 'https://example.com/images/photo.jpg');
 });
+
+test('Douyin image URLs keep a clean filename and the signed URL intact', () => {
+  const raw = 'https://p3-pc-sign.douyinpic.com/tos-cn-i-0813c000-ce/o0v8KuwHfAITfvAaAD9r75C49EEoFAAqynAQNm~tplv-dy-aweme-images:q75.webp?biz_tag=aweme_images&x-expires=1800018000&x-signature=abc';
+  const result = processPlatformUrl(raw);
+  assert.equal(result.url, raw);
+  assert.equal(result.filename, 'o0v8KuwHfAITfvAaAD9r75C49EEoFAAqynAQNm.webp');
+});
