@@ -38,7 +38,7 @@ async function handleImageClick(event, img) {
   const rawUrl = resolveImageUrl(img, window.location.href);
   const requestId = createRequestId();
 
-  indicator.showDownloading(requestId, event.clientX, event.clientY);
+  indicator.showSuccess(requestId, event.clientX, event.clientY);
 
   if (!rawUrl) {
     indicator.finish(requestId, STATUS.ERROR, '找不到图片地址');

@@ -1,23 +1,17 @@
 import { STATUS } from '../shared/protocol.js';
 
 const STATUS_COLORS = {
-  downloading: '#2563eb',
   success: '#15803d',
-  duplicate: '#64748b',
   error: '#dc2626'
 };
 
 const STATUS_LABELS = {
-  downloading: '正在下载图片',
   success: '图片下载成功',
-  duplicate: '图片已存在',
   error: '图片下载失败'
 };
 
 const ICONS = {
-  downloading: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="38 18"/>',
   success: '<path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>',
-  duplicate: '<path d="M8 8h11v11H8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M5 16V5h11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
   error: '<path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>'
 };
 
@@ -56,9 +50,6 @@ const SHADOW_STYLES = `
     height: 13px;
     display: block;
   }
-  .badge[data-status="downloading"] svg {
-    animation: id-spin 600ms linear infinite;
-  }
   .sr-only {
     position: absolute;
     width: 1px;
@@ -74,17 +65,13 @@ const SHADOW_STYLES = `
     from { opacity: 0; transform: scale(0.62); }
     to { opacity: 1; transform: scale(1); }
   }
-  @keyframes id-spin {
-    to { transform: rotate(360deg); }
-  }
   @media (prefers-reduced-motion: reduce) {
-    .badge, .badge svg { animation: none !important; }
+    .badge { animation: none !important; }
   }
 `;
 
 const REMOVE_DELAYS = {
   [STATUS.SUCCESS]: 600,
-  [STATUS.DUPLICATE]: 700,
   [STATUS.ERROR]: 1500
 };
 
@@ -93,11 +80,11 @@ export class StatusIndicator {
     this.indicators = new Map();
   }
 
-  showDownloading(requestId, x, y) {
+  showSuccess(requestId, x, y, message = '') {
     this.remove(requestId);
     const host = this.#createHost(requestId, x, y);
     this.indicators.set(requestId, { host, timer: null });
-    this.#render(host, 'downloading');
+    this.#render(host, STATUS.SUCCESS, message);
   }
 
   finish(requestId, status, message = '') {
