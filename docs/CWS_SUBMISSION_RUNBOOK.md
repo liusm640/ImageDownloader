@@ -4,16 +4,16 @@
 
 - Google 账号已完成重新验证（ego lite task space 61）。
 - 已登录 Chrome Web Store Developer Dashboard：https://chromewebstore.google.com/devconsole
-- 扩展包：`release/image-downloader-v4.0.0.zip`
-  - SHA-256：`617fba918cd47aebf4a3b1acc240e4a82e2d698dea6e5529c2c42d976ecff0b6`
+- 扩展包：`release/image-downloader-v4.1.0.zip`
+  - SHA-256：`0221923b223c812e96d9c8914cac5188821e79a081454fba53c70a54090e80bd`
 
 ## 提交步骤
 
 1. 打开 Developer Dashboard，点击「新增项目」。
-2. 上传 `release/image-downloader-v4.0.0.zip`。
+2. 上传 `release/image-downloader-v4.1.0.zip`。
 3. 填写「商品详情」：
    - 名称：极简图片下载器
-   - 简短说明：中键或 Alt+左键点击网页图片即可下载原图，SHA-256 去重，成功后鼠标处即时显示图标。
+   - 简短说明：中键或 Alt+左键点击网页图片即可下载原图，支持抖音，成功后鼠标处即时显示图标。
    - 详细说明：见 `docs/STORE_LISTING.md`。
    - 类别：工具
    - 语言：中文（简体）
@@ -38,7 +38,7 @@
 ## 验证
 
 - Dashboard 项目状态显示「审核中」或「已发布」。
-- 公开商店 URL 可访问，扩展名称、版本 4.0.0、图标和截图正确。
+- 公开商店 URL 可访问，扩展名称、版本 4.1.0、图标和截图正确。
 - 审核通过后，在非开发者模式 Chrome 中从商店安装，点击图片验证成功图标位于鼠标处。
 
 ## 可能的前置检查
