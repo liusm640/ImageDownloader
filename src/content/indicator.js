@@ -26,8 +26,8 @@ const SHADOW_STYLES = `
     all: initial;
     position: fixed;
     inset: auto;
-    width: 30px;
-    height: 30px;
+    width: 22px;
+    height: 22px;
     margin: 0;
     padding: 0;
     border: 0;
@@ -40,24 +40,24 @@ const SHADOW_STYLES = `
   }
   .badge {
     box-sizing: border-box;
-    width: 30px;
-    height: 30px;
+    width: 22px;
+    height: 22px;
     display: grid;
     place-items: center;
     color: var(--status-color, #15803d);
     background: #ffffff;
-    border: 1.5px solid color-mix(in srgb, var(--status-color, #15803d) 58%, #ffffff);
+    border: 1.25px solid color-mix(in srgb, var(--status-color, #15803d) 58%, #ffffff);
     border-radius: 50%;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22), 0 1px 3px rgba(15, 23, 42, 0.14);
-    animation: id-pop-in 150ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2), 0 1px 2px rgba(15, 23, 42, 0.14);
+    animation: id-pop-in 90ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
   svg {
-    width: 17px;
-    height: 17px;
+    width: 13px;
+    height: 13px;
     display: block;
   }
   .badge[data-status="downloading"] svg {
-    animation: id-spin 750ms linear infinite;
+    animation: id-spin 600ms linear infinite;
   }
   .sr-only {
     position: absolute;
@@ -83,9 +83,9 @@ const SHADOW_STYLES = `
 `;
 
 const REMOVE_DELAYS = {
-  [STATUS.SUCCESS]: 950,
-  [STATUS.DUPLICATE]: 1150,
-  [STATUS.ERROR]: 1900
+  [STATUS.SUCCESS]: 600,
+  [STATUS.DUPLICATE]: 700,
+  [STATUS.ERROR]: 1500
 };
 
 export class StatusIndicator {
@@ -106,7 +106,7 @@ export class StatusIndicator {
     this.#render(entry.host, status, message);
 
     if (entry.timer) clearTimeout(entry.timer);
-    const delay = REMOVE_DELAYS[status] ?? 1000;
+    const delay = REMOVE_DELAYS[status] ?? 800;
     entry.timer = setTimeout(() => this.remove(requestId), delay);
   }
 
@@ -131,7 +131,7 @@ export class StatusIndicator {
 
     const viewportWidth = window.innerWidth || 0;
     const viewportHeight = window.innerHeight || 0;
-    const margin = 18;
+    const margin = 14;
     const left = Math.min(Math.max(x, margin), Math.max(margin, viewportWidth - margin));
     const top = Math.min(Math.max(y, margin), Math.max(margin, viewportHeight - margin));
     host.style.left = `${left}px`;
