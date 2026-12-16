@@ -23,8 +23,7 @@ export const LIMITS = Object.freeze({
   MAX_IMAGE_BYTES: 80 * 1024 * 1024,
   FETCH_TIMEOUT_MS: 30_000,
   DOWNLOAD_TIMEOUT_MS: 120_000,
-  MAX_RECENT_DOWNLOADS: 20,
-  MAX_DEDUPE_ENTRIES: 1000
+  MAX_RECENT_DOWNLOADS: 20
 });
 
 export function createRequestId() {
