@@ -1,6 +1,6 @@
 {
   "name": "image-downloader",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test tests",
@@ -18,7 +18,7 @@
   ],
   "author": "liusm640",
   "license": "MIT",
-  "description": "极简图片下载器 Chrome 扩展",
+  "description": "极简图片下载器：Chrome/Edge 扩展与 Tampermonkey 用户脚本",
   "devDependencies": {
     "archiver": "^7.0.1",
     "esbuild": "^0.25.0",
