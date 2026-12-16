@@ -22,13 +22,6 @@ function errorMessage(error) {
   return '图片下载失败';
 }
 
-async function hashBuffer(buffer) {
-  const digest = await crypto.subtle.digest('SHA-256', buffer);
-  return [...new Uint8Array(digest)]
-    .map((byte) => byte.toString(16).padStart(2, '0'))
-    .join('');
-}
-
 async function fetchImage(message) {
   const requestId = String(message.requestId || '');
   const url = message.url;
@@ -67,7 +60,6 @@ async function fetchImage(message) {
 
     return {
       ok: true,
-      hash: await hashBuffer(buffer),
       mime: detected.mime,
       size: buffer.byteLength,
       blobUrl,
