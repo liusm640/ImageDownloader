@@ -296,6 +296,8 @@ try {
   });
 
   const browserClient = await browser.target().createCDPSession();
+  let downloadStarts = 0;
+  browserClient.on('Browser.downloadWillBegin', () => { downloadStarts += 1; });
   await browserClient.send('Browser.setDownloadBehavior', {
     behavior: 'allow',
     downloadPath: downloadDir,
@@ -317,7 +319,7 @@ try {
   });
 
   const menus = await page.evaluate(() => window.__gmMenus.map((item) => item.name));
-  check('注册了篡改猴菜单命令', menus.includes('查看最近下载') && menus.includes('清除下载记录与去重索引'), menus.join(', '));
+  check('注册了篡改猴菜单命令', menus.includes('查看最近下载') && menus.includes('清除最近下载记录'), menus.join(', '));
 
   // 1. 中键下载 + 鼠标处成功图标
   let before = await requestIds(page);
@@ -329,23 +331,26 @@ try {
     Math.abs(host.center.x - point.x) <= 1.5 && Math.abs(host.center.y - point.y) <= 1.5,
     `click=(${point.x.toFixed(1)}, ${point.y.toFixed(1)}) icon=(${host.center.x.toFixed(1)}, ${host.center.y.toFixed(1)})`
   );
-  check('成功图标尺寸为 30px', Math.abs(host.size.width - 30) <= 0.5 && Math.abs(host.size.height - 30) <= 0.5, JSON.stringify(host.size));
+  check('成功图标尺寸为 22px', Math.abs(host.size.width - 22) <= 0.5 && Math.abs(host.size.height - 22) <= 0.5, JSON.stringify(host.size));
   const firstFile = await waitForFile((name) => name === '测试照片.jpg');
   check('下载文件字节与源图一致', sha256(await readFile(path.join(downloadDir, firstFile))) === sha256(images.jpg));
 
-  // 2. 重复图片不产生新文件
-  const filesAfterFirst = await listDownloads();
+  // 2. 相同图片再次点击仍下载（已去除哈希去重）
+  const startsBeforeSecond = downloadStarts;
   before = await requestIds(page);
   point = await clickImage(page, '#photo', { button: 'middle' });
-  host = await waitForStatus(page, 'duplicate', before);
-  check('重复图片显示 duplicate 状态', host.status === 'duplicate', host.label);
+  host = await waitForStatus(page, 'success', before);
+  check('相同图片再次点击仍下载成功', host.status === 'success', host.label);
   check(
-    '重复下载图标位于鼠标处',
+    '再次下载图标位于鼠标处',
     Math.abs(host.center.x - point.x) <= 1.5 && Math.abs(host.center.y - point.y) <= 1.5,
     `click=(${point.x.toFixed(1)}, ${point.y.toFixed(1)}) icon=(${host.center.x.toFixed(1)}, ${host.center.y.toFixed(1)})`
   );
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  check('重复图片没有产生新文件', (await listDownloads()).length === filesAfterFirst.length, (await listDownloads()).join(', '));
+  const startsDeadline = Date.now() + 10_000;
+  while (Date.now() < startsDeadline && downloadStarts <= startsBeforeSecond) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  check('相同图片再次触发下载（不再按哈希跳过）', downloadStarts === startsBeforeSecond + 1, `${startsBeforeSecond} -> ${downloadStarts}`);
 
   // 3. Alt+左键下载第二张图
   before = await requestIds(page);
@@ -373,13 +378,14 @@ try {
   host = await waitForStatus(page, 'error', before);
   check('HTTP 404 显示 error 状态', host.status === 'error' && /404|失败/.test(host.label), host.label);
 
-  // 6. 最近下载存储
+  // 6. 最近下载存储（不再写入哈希去重索引）
   const stored = await page.evaluate(() => ({
     recent: window.__gmStore['imageDownloader.recentDownloads'] || [],
-    dedupe: Object.keys(window.__gmStore['imageDownloader.dedupeIndex'] || {})
+    dedupeKeys: Object.keys(window.__gmStore).filter((key) => key.includes('dedupe'))
   }));
-  check('GM 存储记录了三条最近下载', stored.recent.length === 3, JSON.stringify(stored.recent.map((item) => item.filename)));
-  check('GM 存储记录了三条 SHA-256 去重索引', stored.dedupe.length === 3, stored.dedupe.join(', '));
+  check('GM 存储记录了四次最近下载', stored.recent.length === 4, JSON.stringify(stored.recent.map((item) => item.filename)));
+  check('不再写去重索引', stored.dedupeKeys.length === 0, stored.dedupeKeys.join(', '));
+  check('最近下载记录不再包含 hash 字段', stored.recent.every((item) => !('hash' in item)), JSON.stringify(stored.recent));
 
   const result = {
     ok: true,

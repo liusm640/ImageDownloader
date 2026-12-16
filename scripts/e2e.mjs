@@ -472,26 +472,26 @@ try {
     Math.abs(host.center.x - point.x) <= 1.5 && Math.abs(host.center.y - point.y) <= 1.5,
     `click=(${point.x.toFixed(1)}, ${point.y.toFixed(1)}) icon=(${host.center.x.toFixed(1)}, ${host.center.y.toFixed(1)})`
   );
-  check('成功图标尺寸为 30px', Math.abs(host.size.width - 30) <= 0.5 && Math.abs(host.size.height - 30) <= 0.5, JSON.stringify(host.size));
+  check('成功图标尺寸为 22px', Math.abs(host.size.width - 22) <= 0.5 && Math.abs(host.size.height - 22) <= 0.5, JSON.stringify(host.size));
 
   const firstFile = await waitForFile((name) => name === '测试照片.jpg');
   const firstBytes = await readFile(path.join(downloadDir, firstFile));
   check('下载文件字节与源图一致', sha256(firstBytes) === sha256(images.jpg), `${firstBytes.length} bytes`);
   check('成功状态包含文件名', host.label.includes('测试照片.jpg'), host.label);
 
-  // 2. Duplicate -> no second file
-  const filesAfterFirst = await listDownloads();
+  // 2. Same image clicked again -> downloaded again (no hash dedupe)
+  const downloadsBeforeSecond = await queryDownloads();
   before = await requestIds(page);
   point = await clickImage(page, '#photo', { button: 'middle' });
-  host = await waitForStatus(page, 'duplicate', before);
-  check('重复图片显示 duplicate 状态', host.status === 'duplicate', host.label || '');
+  host = await waitForStatus(page, 'success', before);
+  check('相同图片再次点击仍下载成功', host.status === 'success', host.label || '');
   check(
-    '重复下载图标同样位于鼠标处',
+    '再次下载图标位于鼠标处',
     Math.abs(host.center.x - point.x) <= 1.5 && Math.abs(host.center.y - point.y) <= 1.5,
     `click=(${point.x.toFixed(1)}, ${point.y.toFixed(1)}) icon=(${host.center.x.toFixed(1)}, ${host.center.y.toFixed(1)})`
   );
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  check('重复图片没有产生新文件', (await listDownloads()).length === filesAfterFirst.length, (await listDownloads()).join(', '));
+  const downloadsAfterSecond = await queryDownloads();
+  check('不再按哈希跳过相同图片', downloadsAfterSecond.length === downloadsBeforeSecond.length + 1, `${downloadsBeforeSecond.length} -> ${downloadsAfterSecond.length}`);
 
   // 3. Alt+click on second image -> success
   before = await requestIds(page);
@@ -524,7 +524,7 @@ try {
   const downloads = await queryDownloads();
   check(
     'chrome.downloads 记录全部完成',
-    downloads.length >= 3 && downloads.every((item) => item.state === 'complete'),
+    downloads.length >= 4 && downloads.every((item) => item.state === 'complete'),
     JSON.stringify(downloads)
   );
   check(
@@ -557,12 +557,6 @@ try {
   }
 
   // 7. Store screenshots
-  const resetPage = await browser.newPage();
-  await resetPage.goto(`chrome-extension://${extensionId}/popup.html`, { waitUntil: 'domcontentloaded' });
-  await resetPage.evaluate(() => new Promise((resolve) => {
-    chrome.storage.local.remove('dedupeIndex', resolve);
-  }));
-  await resetPage.close();
   await page.setViewport({ width: 1280, height: 800 });
   await page.goto(`${baseUrl}/store`, { waitUntil: 'networkidle0' });
   before = await requestIds(page);
@@ -596,7 +590,7 @@ try {
         <p>不打断浏览，不打开新标签页。点击图片，成功图标就出现在点击的位置。</p>
         <ul class="points">
           <li>中键或 Alt + 左键，两种方式都能下载</li>
-          <li>SHA-256 去重，同一张图片不重复保存</li>
+          <li>点击一次保存一次，不做内容去重</li>
           <li>最近下载记录，只保存在本机</li>
         </ul>
       </section>

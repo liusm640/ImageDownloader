@@ -18,7 +18,7 @@ const metadata = [
   '// @name:en      Minimal Image Downloader',
   '// @namespace    https://github.com/liusm640/ImageDownloader',
   `// @version      ${version}`,
-  '// @description  中键或 Alt+左键点击网页图片下载原图，SHA-256 去重，成功后鼠标处显示图标。',
+  '// @description  中键或 Alt+左键点击网页图片下载原图，支持抖音，成功后鼠标处即时反馈。',
   `// @author       ${pkg.author || 'liusm640'}`,
   '// @homepageURL  https://github.com/liusm640/ImageDownloader',
   '// @supportURL   https://github.com/liusm640/ImageDownloader/issues',
