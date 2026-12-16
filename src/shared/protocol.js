@@ -11,7 +11,6 @@ export const ACTIONS = Object.freeze({
 
 export const STATUS = Object.freeze({
   SUCCESS: 'success',
-  DUPLICATE: 'duplicate',
   ERROR: 'error'
 });
 
