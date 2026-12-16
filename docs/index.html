@@ -91,15 +91,15 @@
           <li>中键或 Alt + 左键，两种触发方式</li>
           <li>不做内容去重，每次点击都会保存；支持抖音非图片元素点击</li>
           <li>大图通过 Blob URL 保存，不受 data URL 长度限制</li>
-          <li>下载完成、重复、失败，都在鼠标处即时反馈</li>
+          <li>获取到地址开始下载即显示对勾，仅下载失败时变为叉号</li>
           <li>所有数据只保存在本机</li>
         </ul>
       </aside>
     </main>
     <section class="grid">
       <article class="tile">
-        <h3>下载完成才确认</h3>
-        <p>监听浏览器下载状态，文件写入完成后才显示绿色对勾。</p>
+        <h3>开始下载就反馈</h3>
+        <p>获取到图片地址、开始下载时立即显示绿色对勾；只有下载失败时才切换为红色叉号，不再显示加载转圈。</p>
       </article>
       <article class="tile">
         <h3>文件名可读</h3>
@@ -111,7 +111,7 @@
       </article>
     </section>
     <footer>
-      极简图片下载器 v4.1.1 · <a href="privacy.html">隐私政策</a> · <a href="https://github.com/liusm640/ImageDownloader">GitHub</a>
+      极简图片下载器 v4.2.0 · <a href="privacy.html">隐私政策</a> · <a href="https://github.com/liusm640/ImageDownloader">GitHub</a>
     </footer>
   </div>
 </body>

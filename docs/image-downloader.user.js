@@ -2,7 +2,7 @@
 // @name         极简图片下载器
 // @name:en      Minimal Image Downloader
 // @namespace    https://github.com/liusm640/ImageDownloader
-// @version      4.1.1
+// @version      4.2.0
 // @description  中键或 Alt+左键点击网页图片下载原图，支持抖音，成功后鼠标处即时反馈。
 // @author       liusm640
 // @homepageURL  https://github.com/liusm640/ImageDownloader
@@ -40,7 +40,6 @@
   });
   var STATUS = Object.freeze({
     SUCCESS: "success",
-    DUPLICATE: "duplicate",
     ERROR: "error"
   });
   var TARGETS = Object.freeze({
@@ -516,21 +515,15 @@
 
   // src/content/indicator.js
   var STATUS_COLORS = {
-    downloading: "#2563eb",
     success: "#15803d",
-    duplicate: "#64748b",
     error: "#dc2626"
   };
   var STATUS_LABELS = {
-    downloading: "正在下载图片",
     success: "图片下载成功",
-    duplicate: "图片已存在",
     error: "图片下载失败"
   };
   var ICONS = {
-    downloading: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="38 18"/>',
     success: '<path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>',
-    duplicate: '<path d="M8 8h11v11H8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M5 16V5h11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
     error: '<path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>'
   };
   var SHADOW_STYLES = `
@@ -568,9 +561,6 @@
     height: 13px;
     display: block;
   }
-  .badge[data-status="downloading"] svg {
-    animation: id-spin 600ms linear infinite;
-  }
   .sr-only {
     position: absolute;
     width: 1px;
@@ -586,16 +576,12 @@
     from { opacity: 0; transform: scale(0.62); }
     to { opacity: 1; transform: scale(1); }
   }
-  @keyframes id-spin {
-    to { transform: rotate(360deg); }
-  }
   @media (prefers-reduced-motion: reduce) {
-    .badge, .badge svg { animation: none !important; }
+    .badge { animation: none !important; }
   }
 `;
   var REMOVE_DELAYS = {
     [STATUS.SUCCESS]: 600,
-    [STATUS.DUPLICATE]: 700,
     [STATUS.ERROR]: 1500
   };
   var _StatusIndicator_instances, createHost_fn, render_fn;
@@ -604,11 +590,11 @@
       __privateAdd(this, _StatusIndicator_instances);
       this.indicators = /* @__PURE__ */ new Map();
     }
-    showDownloading(requestId, x, y) {
+    showSuccess(requestId, x, y, message = "") {
       this.remove(requestId);
       const host = __privateMethod(this, _StatusIndicator_instances, createHost_fn).call(this, requestId, x, y);
       this.indicators.set(requestId, { host, timer: null });
-      __privateMethod(this, _StatusIndicator_instances, render_fn).call(this, host, "downloading");
+      __privateMethod(this, _StatusIndicator_instances, render_fn).call(this, host, STATUS.SUCCESS, message);
     }
     finish(requestId, status, message = "") {
       const entry = this.indicators.get(requestId);
@@ -797,7 +783,7 @@
   async function handleImageClick(event, img) {
     const rawUrl = resolveImageUrl(img, window.location.href);
     const requestId = createRequestId();
-    indicator.showDownloading(requestId, event.clientX, event.clientY);
+    indicator.showSuccess(requestId, event.clientX, event.clientY);
     if (!rawUrl) {
       indicator.finish(requestId, STATUS.ERROR, "找不到图片地址");
       return;
