@@ -2,10 +2,8 @@ import { ACTIONS, LIMITS, STATUS, TARGETS } from '../shared/protocol.js';
 import { chooseFilename } from '../shared/filename.js';
 import {
   clearRecentDownloads,
-  getDedupeEntry,
   getRecentDownloads,
-  recordSuccess,
-  removeDedupeEntry
+  recordRecent
 } from './history.js';
 
 let offscreenCreation = null;
@@ -65,21 +63,6 @@ async function notifyTab(tabId, frameId, payload) {
   } catch {
     // The tab or frame may have navigated away; the download itself is unaffected.
   }
-}
-
-async function findExistingDownload(hash) {
-  const entry = await getDedupeEntry(hash);
-  if (!entry) return null;
-
-  try {
-    const [item] = await chrome.downloads.search({ id: entry.downloadId });
-    if (item && item.state === 'complete' && item.exists !== false) return entry;
-  } catch {
-    // Fall through and remove the stale index entry.
-  }
-
-  await removeDedupeEntry(hash);
-  return null;
 }
 
 function waitForDownloadCreated(blobUrl, timeoutMs = 15_000) {
@@ -193,16 +176,8 @@ async function handleDownload(message, sender) {
       contentDisposition: fetched.contentDisposition,
       preferred: image.filename,
       url: image.url,
-      mime: fetched.mime,
-      hash: fetched.hash
+      mime: fetched.mime
     });
-
-    const duplicate = await findExistingDownload(fetched.hash);
-    if (duplicate) {
-      await releaseOffscreen(requestId);
-      await report(STATUS.DUPLICATE, duplicate.filename);
-      return;
-    }
 
     const created = waitForDownloadCreated(fetched.blobUrl);
     let saveResult;
@@ -229,11 +204,7 @@ async function handleDownload(message, sender) {
     }
 
     try {
-      await recordSuccess({
-        hash: fetched.hash,
-        downloadId,
-        filename
-      });
+      await recordRecent({ filename });
     } catch {
       // The image is already saved; a local history write failure must not turn success into failure.
     }
@@ -271,6 +242,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 });
 
 chrome.runtime.onInstalled.addListener(() => {
+  chrome.storage.local.remove('dedupeIndex').catch(() => {});
   chrome.storage.local.get(['recentDownloads']).then((data) => {
     if (!Array.isArray(data.recentDownloads)) {
       return chrome.storage.local.set({ recentDownloads: [] });
