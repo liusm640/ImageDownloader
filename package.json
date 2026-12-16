@@ -7,7 +7,9 @@
     "test:e2e": "node scripts/e2e.mjs",
     "package": "node scripts/package.mjs",
     "icons": "node scripts/generate-icons.mjs",
-    "build:release": "npm run build && npm run package"
+    "build:release": "npm run build && npm run package && npm run build:userscript",
+    "build:userscript": "node scripts/build-userscript.mjs",
+    "test:e2e:userscript": "node scripts/e2e-userscript.mjs"
   },
   "keywords": [
     "chrome-extension",

@@ -2,6 +2,18 @@
 
 ## 4.0.0 — 2026-12-16
 
+### 篡改猴脚本（Edge / Tampermonkey）
+
+- 新增 `src/userscript/` 入口与 `scripts/build-userscript.mjs`，生成 `docs/image-downloader.user.js`（GitHub Pages 安装链接）与 `release/image-downloader.user.js`。
+- 复用 `shared`、`content` 核心模块：点击识别、鼠标处状态图标、文件名清洗、图片类型校验、SHA-256 去重。
+- 图片读取走 `GM_xmlhttpRequest`（`@connect *`），下载走临时 Blob URL + `<a download>`，保留中文文件名。
+- 存储走 `GM_getValue` / `GM_setValue`，篡改猴菜单提供「查看最近下载」「清除下载记录与去重索引」。
+- 新增纯 JS SHA-256 回退实现，脚本在 HTTP 页面（无 `crypto.subtle`）也能去重；22 项单元测试全部通过。
+- 新增无头 Edge 用户脚本端到端测试（`npm run test:e2e:userscript`），15 项检查全部通过。
+- 脚本不需要开发者模式；篡改猴自身在 Edge 新版需要打开一次「允许用户脚本」开关。
+
+## 4.0.0 — 2026-12-16（扩展版）
+
 ### 架构
 
 - 拆分为 `shared`、`background`、`content`、`offscreen`、`popup` 五个模块，使用 esbuild 打包。

@@ -6,12 +6,28 @@
 - **下载反馈**：下载中、成功、重复、失败四种状态，都在点击位置显示 30px 图标。
 - **内容去重**：按图片字节计算 SHA-256，同一张图片不重复保存。
 - **文件名**：优先使用 `Content-Disposition`、图片 `alt` / `title`、下载属性、URL 文件名；自动清洗 Windows 非法字符。
-- **大图支持**：通过隐藏 offscreen 文档创建临时 Blob URL，避免 data URL 长度限制。
+- **大图支持**：通过隐藏 offscreen 文档或用户脚本内的 Blob 下载，避免 data URL 长度限制。
 - **最近记录**：弹窗显示最近下载，只保存在本机。
 - **站点适配**：X / Twitter 图片请求原图；微博图片升级为 large 尺寸。
-- **Manifest V3**：无远程代码，无外部服务，无账号体系。
+- **Manifest V3 与用户脚本**：同一套核心逻辑同时提供 Chrome/Edge 扩展和 Tampermonkey 用户脚本，两者都不需要商店上架。
 
 ## 安装
+
+### Edge + 篡改猴（推荐：不需要开发者模式）
+
+篡改猴（Tampermonkey）用户脚本版本不需要开启开发者模式，也不需要把扩展留在浏览器里。
+
+1. 在 Edge 中确认已安装篡改猴（Tampermonkey）扩展，并在 `edge://extensions` 的篡改猴「详细信息」中打开「允许用户脚本」开关（旧版 Edge 显示为「开发人员模式」开关，打开一次即可）。
+2. 打开安装链接：<https://liusm640.github.io/ImageDownloader/image-downloader.user.js>
+3. 篡改猴会打开安装页，确认脚本名称与版本 `4.0.0`，点击「安装」。
+4. 首次跨域读取图片时，篡改猴可能提示允许访问所有网站（脚本声明了 `@connect *`），选择「始终允许」。
+5. 打开任意有图片的网页，鼠标中键点击图片，或按住 `Alt` 再点左键，即可下载。
+
+也可以在篡改猴控制台 → 实用工具 → 导入文件中，选择仓库里的 `docs/image-downloader.user.js`。
+
+- 更新：脚本声明了 `@updateURL`，篡改猴会从 GitHub Pages 检查更新；不想自动检查可在篡改猴设置里关闭。
+- 脚本菜单：点击篡改猴图标 →「极简图片下载器」→「查看最近下载」或「清除下载记录与去重索引」。
+- 本地文件加载：仓库中的 `docs/image-downloader.user.js` 即最终脚本，`release/image-downloader.user.js` 为同一份文件的发布副本。
 
 ### Chrome 网上应用店
 
@@ -29,7 +45,8 @@
 | --- | --- |
 | 鼠标中键点击图片 | 下载当前图片 |
 | `Alt` + 鼠标左键点击图片 | 下载当前图片 |
-| 点击工具栏图标 | 查看触发方式与最近下载 |
+| 点击工具栏图标（扩展版） | 查看触发方式与最近下载 |
+| 篡改猴菜单 →「查看最近下载」 | 弹窗查看最近下载（脚本版） |
 | 滚动页面 | 隐藏鼠标处的状态图标 |
 
 下载成功后，鼠标位置会出现绿色对勾；重复图片显示灰色复制图标；失败显示红色叉号。
@@ -49,10 +66,13 @@
 
 ```bash
 npm install
-npm run build        # 构建 dist/
-npm test             # 单元测试
-npm run test:e2e     # 无头 Chrome for Testing 端到端测试
-npm run package      # 生成 release/*.zip
+npm run build            # 构建 dist/
+npm run build:userscript # 生成 docs/image-downloader.user.js 与 release/image-downloader.user.js
+npm test                 # 单元测试
+npm run test:e2e         # 无头 Chrome for Testing 扩展端到端测试
+npm run test:e2e:userscript # 无头 Edge 用户脚本端到端测试
+npm run package          # 生成 release/*.zip
+npm run build:release    # 一次生成扩展包和用户脚本
 ```
 
 端到端测试需要 Chrome for Testing。默认读取 `.tmp/cft/chrome-win64/chrome.exe`，也可以用 `CHROME_PATH` 指定：
@@ -63,20 +83,37 @@ CHROME_PATH="C:/path/to/chrome.exe" npm run test:e2e
 
 Chrome 正式版从 137 起不再支持 `--load-extension`，本地扩展自动化测试请使用 Chrome for Testing 或 Chromium。
 
+用户脚本测试使用本机 Microsoft Edge（默认 `C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe`，可用 `EDGE_PATH` 覆盖），在无头 Edge 中注入 GM API 兼容层后运行打包产物，不依赖真实 Edge profile。
+
 ## 目录结构
 
 ```text
 src/
-  shared/       文件名、图片签名、平台 URL、消息协议
+  shared/       文件名、图片签名、平台 URL、消息协议、SHA-256
   background/   Service Worker：任务编排、去重、历史记录
-  content/      页面内：图片目标识别、点击处理、鼠标处状态图标
+  content/      页面内：图片目标识别、鼠标处状态图标
   offscreen/    隐藏文档：跨域读取图片、计算哈希、创建 Blob URL、触发下载
   popup/        工具栏弹窗
+  userscript/   Tampermonkey 用户脚本入口
 tests/          单元测试
-scripts/        构建、打包、E2E、图标生成
+scripts/        构建、打包、E2E、图标生成、用户脚本构建
 store-assets/   Chrome 网上应用店图标、截图、宣传图
-docs/           架构、商店文案、发布记录
+docs/           GitHub Pages：主页、隐私政策、用户脚本、商店文案、发布记录
 ```
+
+## 脚本版与扩展版差异
+
+| 能力 | 扩展版 | 篡改猴脚本版 |
+| --- | --- | --- |
+| 中键 / Alt+左键下载 | 支持 | 支持 |
+| 鼠标处状态图标 | 支持 | 支持 |
+| SHA-256 去重 | 支持 | 支持 |
+| 中文文件名、非法字符清洗 | 支持 | 支持 |
+| 最近下载 | 弹窗查看 | 篡改猴菜单弹窗查看 |
+| 数据存储 | `chrome.storage.local` | `GM_getValue` / `GM_setValue` |
+| 跨域读取图片 | 后台 offscreen 文档 | `GM_xmlhttpRequest` |
+| 需要开发者模式 | 本地加载时需要，商店安装不需要 | 不需要；篡改猴本身需打开「允许用户脚本」 |
+| 安装包 | `release/image-downloader-v4.0.0.zip` | `docs/image-downloader.user.js` |
 
 ## 设计要点
 
