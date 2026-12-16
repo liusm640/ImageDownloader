@@ -2,8 +2,8 @@
 // @name         极简图片下载器
 // @name:en      Minimal Image Downloader
 // @namespace    https://github.com/liusm640/ImageDownloader
-// @version      4.0.0
-// @description  中键或 Alt+左键点击网页图片下载原图，SHA-256 去重，成功后鼠标处显示图标。
+// @version      4.1.0
+// @description  中键或 Alt+左键点击网页图片下载原图，支持抖音，成功后鼠标处即时反馈。
 // @author       liusm640
 // @homepageURL  https://github.com/liusm640/ImageDownloader
 // @supportURL   https://github.com/liusm640/ImageDownloader/issues
@@ -50,8 +50,7 @@
     MAX_IMAGE_BYTES: 80 * 1024 * 1024,
     FETCH_TIMEOUT_MS: 3e4,
     DOWNLOAD_TIMEOUT_MS: 12e4,
-    MAX_RECENT_DOWNLOADS: 20,
-    MAX_DEDUPE_ENTRIES: 1e3
+    MAX_RECENT_DOWNLOADS: 20
   });
   function createRequestId() {
     if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
@@ -345,173 +344,78 @@
     }
   }
 
-  // src/shared/sha256.js
-  var K = new Uint32Array([
-    1116352408,
-    1899447441,
-    3049323471,
-    3921009573,
-    961987163,
-    1508970993,
-    2453635748,
-    2870763221,
-    3624381080,
-    310598401,
-    607225278,
-    1426881987,
-    1925078388,
-    2162078206,
-    2614888103,
-    3248222580,
-    3835390401,
-    4022224774,
-    264347078,
-    604807628,
-    770255983,
-    1249150122,
-    1555081692,
-    1996064986,
-    2554220882,
-    2821834349,
-    2952996808,
-    3210313671,
-    3336571891,
-    3584528711,
-    113926993,
-    338241895,
-    666307205,
-    773529912,
-    1294757372,
-    1396182291,
-    1695183700,
-    1986661051,
-    2177026350,
-    2456956037,
-    2730485921,
-    2820302411,
-    3259730800,
-    3345764771,
-    3516065817,
-    3600352804,
-    4094571909,
-    275423344,
-    430227734,
-    506948616,
-    659060556,
-    883997877,
-    958139571,
-    1322822218,
-    1537002063,
-    1747873779,
-    1955562222,
-    2024104815,
-    2227730452,
-    2361852424,
-    2428436474,
-    2756734187,
-    3204031479,
-    3329325298
-  ]);
-  function toBytes(input) {
-    if (input instanceof Uint8Array) return input;
-    if (input instanceof ArrayBuffer) return new Uint8Array(input);
-    if (ArrayBuffer.isView(input)) {
-      return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
-    }
-    return new Uint8Array(0);
-  }
-  function rightRotate(value, bits) {
-    return value >>> bits | value << 32 - bits;
-  }
-  function sha256Fallback(input) {
-    const bytes = toBytes(input);
-    const bitLength = bytes.length * 8;
-    const paddedLength = Math.ceil((bytes.length + 9) / 64) * 64;
-    const padded = new Uint8Array(paddedLength);
-    padded.set(bytes);
-    padded[bytes.length] = 128;
-    const view = new DataView(padded.buffer);
-    const high = Math.floor(bitLength / 4294967296);
-    const low = bitLength >>> 0;
-    view.setUint32(paddedLength - 8, high, false);
-    view.setUint32(paddedLength - 4, low, false);
-    let h0 = 1779033703;
-    let h1 = 3144134277;
-    let h2 = 1013904242;
-    let h3 = 2773480762;
-    let h4 = 1359893119;
-    let h5 = 2600822924;
-    let h6 = 528734635;
-    let h7 = 1541459225;
-    const w = new Uint32Array(64);
-    for (let offset = 0; offset < paddedLength; offset += 64) {
-      for (let i = 0; i < 16; i += 1) {
-        w[i] = view.getUint32(offset + i * 4, false);
-      }
-      for (let i = 16; i < 64; i += 1) {
-        const s0 = rightRotate(w[i - 15], 7) ^ rightRotate(w[i - 15], 18) ^ w[i - 15] >>> 3;
-        const s1 = rightRotate(w[i - 2], 17) ^ rightRotate(w[i - 2], 19) ^ w[i - 2] >>> 10;
-        w[i] = w[i - 16] + s0 + w[i - 7] + s1 >>> 0;
-      }
-      let a = h0;
-      let b = h1;
-      let c = h2;
-      let d = h3;
-      let e = h4;
-      let f = h5;
-      let g = h6;
-      let h = h7;
-      for (let i = 0; i < 64; i += 1) {
-        const s1 = rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25);
-        const ch = e & f ^ ~e & g;
-        const temp1 = h + s1 + ch + K[i] + w[i] >>> 0;
-        const s0 = rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22);
-        const maj = a & b ^ a & c ^ b & c;
-        const temp2 = s0 + maj >>> 0;
-        h = g;
-        g = f;
-        f = e;
-        e = d + temp1 >>> 0;
-        d = c;
-        c = b;
-        b = a;
-        a = temp1 + temp2 >>> 0;
-      }
-      h0 = h0 + a >>> 0;
-      h1 = h1 + b >>> 0;
-      h2 = h2 + c >>> 0;
-      h3 = h3 + d >>> 0;
-      h4 = h4 + e >>> 0;
-      h5 = h5 + f >>> 0;
-      h6 = h6 + g >>> 0;
-      h7 = h7 + h >>> 0;
-    }
-    return [h0, h1, h2, h3, h4, h5, h6, h7].map((value) => value.toString(16).padStart(8, "0")).join("");
-  }
-  async function sha256Hex(input) {
-    const bytes = toBytes(input);
-    if (globalThis.crypto?.subtle) {
-      const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
-      return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
-    }
-    return sha256Fallback(bytes);
-  }
-
   // src/content/image-target.js
   var INTERACTIVE_SELECTOR = 'a, button, input, select, textarea, [role="button"], [contenteditable="true"]';
   function isUsableImage(img) {
     if (!img) return false;
     if (img.complete && img.naturalWidth === 0) return false;
     const rect = typeof img.getBoundingClientRect === "function" ? img.getBoundingClientRect() : null;
+    if (rect) {
+      if (rect.width < 16 || rect.height < 16) return false;
+    } else {
+      const width = img.width || 0;
+      const height = img.height || 0;
+      if (width > 0 && height > 0 && (width < 16 || height < 16)) return false;
+    }
+    return true;
+  }
+  function imageArea(img) {
+    const rect = typeof img.getBoundingClientRect === "function" ? img.getBoundingClientRect() : null;
     const width = rect ? rect.width : img.width || 0;
     const height = rect ? rect.height : img.height || 0;
-    if (width > 0 && height > 0 && (width < 16 || height < 16)) return false;
-    return true;
+    return Math.max(0, width) * Math.max(0, height);
+  }
+  function largestUsableImage(root) {
+    if (!root || typeof root.querySelectorAll !== "function") return null;
+    const images = [...root.querySelectorAll("img")].filter(isUsableImage);
+    if (!images.length) return null;
+    return images.reduce(
+      (best, img) => imageArea(img) > imageArea(best) ? img : best,
+      images[0]
+    );
+  }
+  function isDouyinPage() {
+    try {
+      const hosts = [];
+      if (window.location?.hostname) hosts.push(window.location.hostname);
+      if (document.referrer) {
+        try {
+          hosts.push(new URL(document.referrer).hostname);
+        } catch {
+        }
+      }
+      try {
+        if (window.top?.location?.hostname) hosts.push(window.top.location.hostname);
+      } catch {
+      }
+      return hosts.some(
+        (hostname) => hostname === "douyin.com" || hostname.endsWith(".douyin.com")
+      );
+    } catch {
+      return false;
+    }
+  }
+  function findDouyinImageTarget(target) {
+    const isOverlay = target.tagName === "BUTTON" || target.classList?.contains("sasaEzwA") || target.style?.background === "transparent" && target.offsetWidth > 0 && target.offsetHeight > 0;
+    if (isOverlay) {
+      const parentImage = largestUsableImage(target.parentElement);
+      if (parentImage) return parentImage;
+    }
+    const childImage = largestUsableImage(target);
+    if (childImage) return childImage;
+    let node = target.parentElement;
+    while (node && node !== document.body && node !== document.documentElement) {
+      const image = largestUsableImage(node);
+      if (image) return image;
+      node = node.parentElement;
+    }
+    return null;
   }
   function findImageTarget(target) {
     if (!target || typeof target.closest !== "function") return null;
     const direct = target.closest("img");
     if (direct && isUsableImage(direct)) return direct;
+    if (isDouyinPage()) return findDouyinImageTarget(target);
     const child = typeof target.querySelector === "function" ? target.querySelector("img") : null;
     if (child && isUsableImage(child)) return child;
     if (target.closest(INTERACTIVE_SELECTOR)) return null;
@@ -523,7 +427,11 @@
     }
     return null;
   }
-  var imageTargetInternals = Object.freeze({ isUsableImage, INTERACTIVE_SELECTOR });
+  var imageTargetInternals = Object.freeze({
+    isUsableImage,
+    INTERACTIVE_SELECTOR,
+    largestUsableImage
+  });
 
   // src/content/indicator.js
   var STATUS_COLORS = {
@@ -549,8 +457,8 @@
     all: initial;
     position: fixed;
     inset: auto;
-    width: 30px;
-    height: 30px;
+    width: 22px;
+    height: 22px;
     margin: 0;
     padding: 0;
     border: 0;
@@ -563,24 +471,24 @@
   }
   .badge {
     box-sizing: border-box;
-    width: 30px;
-    height: 30px;
+    width: 22px;
+    height: 22px;
     display: grid;
     place-items: center;
     color: var(--status-color, #15803d);
     background: #ffffff;
-    border: 1.5px solid color-mix(in srgb, var(--status-color, #15803d) 58%, #ffffff);
+    border: 1.25px solid color-mix(in srgb, var(--status-color, #15803d) 58%, #ffffff);
     border-radius: 50%;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22), 0 1px 3px rgba(15, 23, 42, 0.14);
-    animation: id-pop-in 150ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2), 0 1px 2px rgba(15, 23, 42, 0.14);
+    animation: id-pop-in 90ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
   svg {
-    width: 17px;
-    height: 17px;
+    width: 13px;
+    height: 13px;
     display: block;
   }
   .badge[data-status="downloading"] svg {
-    animation: id-spin 750ms linear infinite;
+    animation: id-spin 600ms linear infinite;
   }
   .sr-only {
     position: absolute;
@@ -605,9 +513,9 @@
   }
 `;
   var REMOVE_DELAYS = {
-    [STATUS.SUCCESS]: 950,
-    [STATUS.DUPLICATE]: 1150,
-    [STATUS.ERROR]: 1900
+    [STATUS.SUCCESS]: 600,
+    [STATUS.DUPLICATE]: 700,
+    [STATUS.ERROR]: 1500
   };
   var _StatusIndicator_instances, createHost_fn, render_fn;
   var StatusIndicator = class {
@@ -626,7 +534,7 @@
       if (!entry) return;
       __privateMethod(this, _StatusIndicator_instances, render_fn).call(this, entry.host, status, message);
       if (entry.timer) clearTimeout(entry.timer);
-      const delay = REMOVE_DELAYS[status] ?? 1e3;
+      const delay = REMOVE_DELAYS[status] ?? 800;
       entry.timer = setTimeout(() => this.remove(requestId), delay);
     }
     remove(requestId) {
@@ -649,7 +557,7 @@
     host.setAttribute("aria-live", "polite");
     const viewportWidth = window.innerWidth || 0;
     const viewportHeight = window.innerHeight || 0;
-    const margin = 18;
+    const margin = 14;
     const left = Math.min(Math.max(x, margin), Math.max(margin, viewportWidth - margin));
     const top = Math.min(Math.max(y, margin), Math.max(margin, viewportHeight - margin));
     host.style.left = `${left}px`;
@@ -688,7 +596,6 @@
 
   // src/userscript/index.js
   var STORAGE_KEYS = Object.freeze({
-    DEDUPE: "imageDownloader.dedupeIndex",
     RECENT: "imageDownloader.recentDownloads"
   });
   var indicator = new StatusIndicator();
@@ -710,14 +617,6 @@
       localStorage.setItem(key, JSON.stringify(value));
     } catch {
     }
-  }
-  function normalizeIndex(value) {
-    if (!value || typeof value !== "object" || Array.isArray(value)) return {};
-    return Object.fromEntries(
-      Object.entries(value).filter(
-        ([, entry]) => entry && typeof entry === "object" && typeof entry.filename === "string"
-      )
-    );
   }
   function normalizeRecent(value) {
     if (!Array.isArray(value)) return [];
@@ -806,19 +705,12 @@
     anchor.remove();
     setTimeout(() => URL.revokeObjectURL(blobUrl), 6e4);
   }
-  function recordSuccess(hash, filename) {
-    const now = Date.now();
-    const index = normalizeIndex(gmGet(STORAGE_KEYS.DEDUPE, {}));
+  function recordRecent(filename) {
     const recent = normalizeRecent(gmGet(STORAGE_KEYS.RECENT, []));
-    index[hash] = { filename, at: now };
-    const pruned = Object.fromEntries(
-      Object.entries(index).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(0, LIMITS.MAX_DEDUPE_ENTRIES)
-    );
     const nextRecent = [
-      { hash, filename, at: now },
-      ...recent.filter((entry) => entry.hash !== hash)
+      { filename, at: Date.now() },
+      ...recent
     ].slice(0, LIMITS.MAX_RECENT_DOWNLOADS);
-    gmSet(STORAGE_KEYS.DEDUPE, pruned);
     gmSet(STORAGE_KEYS.RECENT, nextRecent);
   }
   async function handleImageClick(event, img) {
@@ -840,21 +732,14 @@
       }
       const detected = detectImage(buffer, response.headers["content-type"]);
       if (!detected) throw new Error("返回内容不是可识别的图片");
-      const hash = await sha256Hex(buffer);
       const filename = chooseFilename({
         contentDisposition: response.headers["content-disposition"],
         preferred,
         url,
-        mime: detected.mime,
-        hash
+        mime: detected.mime
       });
-      const index = normalizeIndex(gmGet(STORAGE_KEYS.DEDUPE, {}));
-      if (index[hash]) {
-        indicator.finish(requestId, STATUS.DUPLICATE, index[hash].filename || filename);
-        return;
-      }
       triggerDownload(buffer, detected.mime, filename);
-      recordSuccess(hash, filename);
+      recordRecent(filename);
       indicator.finish(requestId, STATUS.SUCCESS, filename);
     } catch (error) {
       indicator.finish(requestId, STATUS.ERROR, error?.message || "图片下载失败");
@@ -911,15 +796,14 @@
 ${lines.join("\n")}`);
   }
   function clearDownloadHistory() {
-    if (!confirm("清除最近下载记录和 SHA-256 去重索引？")) return;
+    if (!confirm("清除最近下载记录？")) return;
     gmSet(STORAGE_KEYS.RECENT, []);
-    gmSet(STORAGE_KEYS.DEDUPE, {});
-    alert("下载记录与去重索引已清除");
+    alert("下载记录已清除");
   }
   function installMenuCommands() {
     if (typeof GM_registerMenuCommand !== "function") return;
     GM_registerMenuCommand("查看最近下载", showRecentDownloads);
-    GM_registerMenuCommand("清除下载记录与去重索引", clearDownloadHistory);
+    GM_registerMenuCommand("清除最近下载记录", clearDownloadHistory);
   }
   installClickHandlers();
   installIndicatorCleanup();
