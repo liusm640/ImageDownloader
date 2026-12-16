@@ -348,7 +348,7 @@ async function requestIds(page) {
   );
 }
 
-async function waitForStatus(page, status, beforeRequestIds, timeoutMs = 20_000) {
+async function waitForStatus(page, status, beforeRequestIds, timeoutMs = 20_000, needle = '') {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     const host = await page.evaluate(({ expectedStatus, before }) => {
@@ -367,7 +367,7 @@ async function waitForStatus(page, status, beforeRequestIds, timeoutMs = 20_000)
         size: { width: rect.width, height: rect.height }
       };
     }, { expectedStatus: status, before: beforeRequestIds });
-    if (host) return host;
+    if (host && (!needle || (host.label || '').includes(needle))) return host;
     await new Promise((resolve) => setTimeout(resolve, 40));
   }
   throw new Error(`等待状态 ${status} 超时`);
@@ -477,6 +477,7 @@ try {
   const firstFile = await waitForFile((name) => name === '测试照片.jpg');
   const firstBytes = await readFile(path.join(downloadDir, firstFile));
   check('下载文件字节与源图一致', sha256(firstBytes) === sha256(images.jpg), `${firstBytes.length} bytes`);
+  host = await waitForStatus(page, 'success', before, 20_000, '测试照片.jpg');
   check('成功状态包含文件名', host.label.includes('测试照片.jpg'), host.label);
 
   // 2. Same image clicked again -> downloaded again (no hash dedupe)
@@ -490,7 +491,12 @@ try {
     Math.abs(host.center.x - point.x) <= 1.5 && Math.abs(host.center.y - point.y) <= 1.5,
     `click=(${point.x.toFixed(1)}, ${point.y.toFixed(1)}) icon=(${host.center.x.toFixed(1)}, ${host.center.y.toFixed(1)})`
   );
-  const downloadsAfterSecond = await queryDownloads();
+  let downloadsAfterSecond = await queryDownloads();
+  const downloadDeadline = Date.now() + 15_000;
+  while (Date.now() < downloadDeadline && downloadsAfterSecond.length <= downloadsBeforeSecond.length) {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    downloadsAfterSecond = await queryDownloads();
+  }
   check('不再按哈希跳过相同图片', downloadsAfterSecond.length === downloadsBeforeSecond.length + 1, `${downloadsBeforeSecond.length} -> ${downloadsAfterSecond.length}`);
 
   // 3. Alt+click on second image -> success
