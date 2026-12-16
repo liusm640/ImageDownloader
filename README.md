@@ -20,7 +20,7 @@
 
 1. 在 Edge 中确认已安装篡改猴（Tampermonkey）扩展，并在 `edge://extensions` 的篡改猴「详细信息」中打开「允许用户脚本」开关（旧版 Edge 显示为「开发人员模式」开关，打开一次即可）。
 2. 打开安装链接：<https://liusm640.github.io/ImageDownloader/image-downloader.user.js>
-3. 篡改猴会打开安装页，确认脚本名称与版本 `4.1.0`，点击「安装」。
+3. 篡改猴会打开安装页，确认脚本名称与版本 `4.1.1`，点击「安装」。
 4. 首次跨域读取图片时，篡改猴可能提示允许访问所有网站（脚本声明了 `@connect *`），选择「始终允许」。
 5. 打开任意有图片的网页，鼠标中键点击图片，或按住 `Alt` 再点左键，即可下载。
 
@@ -115,7 +115,7 @@ docs/           GitHub Pages：主页、隐私政策、用户脚本、商店文�
 | 数据存储 | `chrome.storage.local`（最近下载记录） | `GM_getValue` / `GM_setValue`（最近下载记录） |
 | 跨域读取图片 | 后台 offscreen 文档 | `GM_xmlhttpRequest` |
 | 需要开发者模式 | 本地加载时需要，商店安装不需要 | 不需要；篡改猴本身需打开「允许用户脚本」 |
-| 安装包 | `release/image-downloader-v4.1.0.zip` | `docs/image-downloader.user.js` |
+| 安装包 | `release/image-downloader-v4.1.1.zip` | `docs/image-downloader.user.js` |
 
 ## 设计要点
 
